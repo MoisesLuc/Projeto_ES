@@ -10,8 +10,8 @@ O projeto busca resolver problemas como a superlotação dos ônibus e a falta d
 
 ### Tecnologias utilizadas
 
-Nesta primeira etapa, o projeto será desenvolvido como uma plataforma web usando o framework React Native, em JavaScript. Ele foi escolhido pois trás muitas ferramentas facilitadoras durante o desenvolvimento, além de permitir um port mais simplificado para mobile. O ReactNative também facilita a criação das telas, das regras de negócio e da organização do código.
+Nesta primeira etapa, o projeto será desenvolvido como uma plataforma web usando o framework Django para o backend, escrito em Python, com integração mobile através do React Native, em JavaScript. O Django foi escolhido pois trás muitas ferramentas facilitadoras durante o desenvolvimento, e o React por permitir um port mais simplificado para mobile e mais simplicidade na hora de implementar a parte visual. O Django também facilita a criação das telas, das regras de negócio e da organização do código.
 
-Para o armazenamento dos dados será usado o banco de dados PostgreSQL. Nele serão guardadas as informações de usuários, linhas, horários, ônibus, passagens compradas e canceladas, além dos dados usados nos relatórios. O React se conecta bem ao PostgreSQL, o que deixa o desenvolvimento mais simples e seguro.
+Para o armazenamento dos dados será usado o banco de dados PostgreSQL. Nele serão guardadas as informações de usuários, linhas, horários, ônibus, passagens compradas e canceladas, além dos dados usados nos relatórios. O Django se conecta bem ao PostgreSQL, o que deixa o desenvolvimento mais simples e seguro.
 
 Para o visual das páginas, o utilizaremos os componentes reutilizáveis do React para facilitar a implementação das páginas e funcionalidades principais, tanto para a página web, quanto para a versão mobile.
