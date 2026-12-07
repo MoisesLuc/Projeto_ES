@@ -3,14 +3,15 @@ import { useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { Botao, Cabecalho, Campo, Cartao, cores, estilos, Etiqueta } from '../componentes';
 import { useDigiBus } from '../contexto';
-import { onibus, rotas } from '../dados';
 import { formatarData, lugaresLivres } from '../modelos';
 
 export default function Viagens() {
-  const { usuario, viagens, passagens } = useDigiBus();
+  const { usuario, viagens, passagens, onibus, rotas, excluirViagem } = useDigiBus();
   const [origem, setOrigem] = useState('');
   const [destino, setDestino] = useState('');
   const [data, setData] = useState('');
+  const [confirmando, setConfirmando] = useState<number | null>(null);
+  const [erro, setErro] = useState('');
   if (!usuario) return null;
   const lista = viagens.filter(viagem => {
     const rota = rotas.find(item => item.id === viagem.rotaId);
@@ -22,6 +23,7 @@ export default function Viagens() {
     ListHeaderComponent={<>
       <Cabecalho titulo={usuario.perfil === 'cliente' ? 'Viagens disponíveis' : 'Viagens'} descricao="Consulte os trajetos, horários e a disponibilidade das viagens."
         acao={usuario.perfil === 'administrador' ? <Botao titulo="+ Cadastrar viagem" aoPressionar={() => router.push({ pathname: '/formulario', params: { tipo: 'viagens' } })} /> : undefined} />
+      {erro ? <View style={estilos.avisoCaixa}><Text style={estilos.aviso}>{erro}</Text></View> : null}
       <Cartao><Text style={estilos.subtitulo}>Buscar viagens</Text><View style={estilos.linha}>
         <Campo rotulo="Origem" value={origem} onChangeText={setOrigem} placeholder="Cidade de origem" />
         <Campo rotulo="Destino" value={destino} onChangeText={setDestino} placeholder="Cidade de destino" />
@@ -47,8 +49,19 @@ export default function Viagens() {
           <Etiqueta texto={item.status} />
           <Text style={estilos.destaque}>Ver detalhes →</Text>
         </Pressable>
-        {usuario.perfil === 'administrador' && <View style={{ padding: 16 }}>
+        {usuario.perfil === 'administrador' && <View style={{ padding: 16, gap: 8 }}>
           <Botao titulo="Editar" secundario aoPressionar={() => router.push({ pathname: '/formulario', params: { tipo: 'viagens', id: String(item.id) } })} />
+          {confirmando === item.id
+            ? <>
+              <Text style={estilos.aviso}>As passagens e notificações desta viagem também serão excluídas.</Text>
+              <Botao titulo="Confirmar exclusão" aoPressionar={() => {
+                const resultado = excluirViagem(item.id);
+                setErro(resultado ?? '');
+                if (!resultado) setConfirmando(null);
+              }} />
+              <Botao titulo="Cancelar" secundario aoPressionar={() => setConfirmando(null)} />
+            </>
+            : <Botao titulo="Excluir" secundario aoPressionar={() => { setErro(''); setConfirmando(item.id); }} />}
         </View>}
       </View>;
     }} />;

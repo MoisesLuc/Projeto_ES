@@ -70,7 +70,7 @@ export function Painel({ children }: { children: React.ReactNode }) {
         {perfisAbertos && <View style={layout.perfis}>
           <Text style={layout.perfisTitulo}>Alternar perfil</Text>
           <Text style={layout.perfisDetalhe}>Acesso demonstrativo, sem autenticação.</Text>
-          {usuarios.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => {
+          {usuarios.filter(item => item.ativo).map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => {
             entrar(item); setPerfisAbertos(false); router.replace('/inicio');
           }} style={layout.perfilOpcao}>
             <Text style={layout.perfilNome}>{item.nome}{item.id === usuario.id ? '  ✓' : ''}</Text>

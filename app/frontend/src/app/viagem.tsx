@@ -3,22 +3,40 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Botao, Cabecalho, Campo, Cartao, estilos, Etiqueta } from '../componentes';
 import { useDigiBus } from '../contexto';
-import { onibus, rotas } from '../dados';
-import { formatarData, lugaresLivres } from '../modelos';
+import { formatarData, lugaresLivres, mascararHoraDigitada } from '../modelos';
 
 export default function DetalhesViagem() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { usuario, viagens, passagens } = useDigiBus();
+  const { usuario, viagens, passagens, onibus, rotas, comprar, atualizarViagem } = useDigiBus();
   const [nome, setNome] = useState(usuario?.perfil === 'cliente' ? usuario.nome : '');
   const [telefone, setTelefone] = useState(usuario?.perfil === 'cliente' ? usuario.telefone : '');
   const [motivo, setMotivo] = useState('');
   const [horario, setHorario] = useState('');
+  const [mensagem, setMensagem] = useState('');
   if (!usuario) return null;
   const viagem = viagens.find(item => String(item.id) === id);
   const rota = rotas.find(item => item.id === viagem?.rotaId);
   const veiculo = onibus.find(item => item.id === viagem?.onibusId);
   if (!viagem || !rota || !veiculo) return <ScrollView style={estilos.pagina} contentContainerStyle={estilos.conteudo}><Text style={estilos.texto}>Viagem não encontrada.</Text><Botao titulo="Voltar às viagens" aoPressionar={() => router.replace('/viagens')} /></ScrollView>;
-  const livres = lugaresLivres(viagem, veiculo, passagens);
+  const usuarioAtual = usuario;
+  const viagemAtual = viagem;
+  const livres = lugaresLivres(viagemAtual, veiculo, passagens);
+  function registrarPassagem() {
+    const resultado = comprar(viagemAtual.id, nome, telefone);
+    setMensagem(resultado ?? 'Passagem registrada com sucesso.');
+    if (!resultado) {
+      setNome(usuarioAtual.perfil === 'cliente' ? usuarioAtual.nome : '');
+      setTelefone(usuarioAtual.perfil === 'cliente' ? usuarioAtual.telefone : '');
+    }
+  }
+  function registrarOcorrencia(status: 'atrasada' | 'cancelada') {
+    const resultado = atualizarViagem(viagemAtual.id, status, motivo, horario);
+    setMensagem(resultado ?? (status === 'atrasada' ? 'Atraso registrado.' : 'Viagem cancelada.'));
+    if (!resultado) {
+      setMotivo('');
+      setHorario('');
+    }
+  }
   return <ScrollView style={estilos.pagina} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
     <Cabecalho titulo="Detalhes da viagem" descricao={`${rota.cidadeOrigem} → ${rota.cidadeDestino}`}
       acao={<Botao titulo="Voltar às viagens" secundario aoPressionar={() => router.navigate('/viagens')} />} />
@@ -35,14 +53,15 @@ export default function DetalhesViagem() {
     
     {usuario.perfil !== 'administrador' && <Cartao>
       <Text style={estilos.subtitulo}>{usuario.perfil === 'atendente' ? 'Registrar venda no balcão' : 'Solicitar passagem'}</Text>
-      <Text style={estilos.detalhe}>Preencha os dados do passageiro. O registro estará disponível em uma próxima versão.</Text>
+      <Text style={estilos.detalhe}>Preencha os dados do passageiro para reservar o próximo assento disponível ({livres} livre(s)).</Text>
       <View style={estilos.linha}><Campo rotulo="Nome do passageiro" value={nome} onChangeText={setNome} /><Campo rotulo="Telefone do passageiro" value={telefone} onChangeText={setTelefone} keyboardType="phone-pad" /></View>
-      <View style={estilos.linha}><Botao titulo="Registrar passagem" desabilitado /></View>
+      <View style={estilos.linha}><Botao titulo="Registrar passagem" aoPressionar={registrarPassagem} /></View>
     </Cartao>}
     {usuario.perfil === 'atendente' && <Cartao>
-      <Text style={estilos.subtitulo}>Registrar ocorrência</Text><Text style={estilos.detalhe}>Campos previstos para atraso ou cancelamento da viagem.</Text>
-      <View style={estilos.linha}><Campo rotulo="Motivo da ocorrência" value={motivo} onChangeText={setMotivo} placeholder="Informe o motivo" /><Campo rotulo="Nova chegada prevista" value={horario} onChangeText={setHorario} placeholder="HH:MM" /></View>
-      <View style={estilos.linha}><Botao titulo="Registrar atraso" desabilitado /><Botao titulo="Cancelar viagem" secundario desabilitado /></View>
+      <Text style={estilos.subtitulo}>Registrar ocorrência</Text><Text style={estilos.detalhe}>Informe o motivo; para atraso, digite o novo horário de chegada usando apenas números.</Text>
+      <View style={estilos.linha}><Campo rotulo="Motivo da ocorrência" value={motivo} onChangeText={setMotivo} placeholder="Informe o motivo" /><Campo rotulo="Nova chegada prevista" value={horario} onChangeText={texto => setHorario(mascararHoraDigitada(texto))} placeholder="HH:MM" keyboardType="numeric" /></View>
+      <View style={estilos.linha}><Botao titulo="Registrar atraso" aoPressionar={() => registrarOcorrencia('atrasada')} /><Botao titulo="Cancelar viagem" secundario aoPressionar={() => registrarOcorrencia('cancelada')} /></View>
     </Cartao>}
+    {mensagem ? <View style={estilos.avisoCaixa}><Text style={estilos.aviso}>{mensagem}</Text></View> : null}
   </ScrollView>;
 }

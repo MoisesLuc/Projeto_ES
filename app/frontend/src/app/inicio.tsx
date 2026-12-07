@@ -2,11 +2,10 @@ import { router } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 import { Botao, Cabecalho, Cartao, cores, estilos, Etiqueta } from '../componentes';
 import { useDigiBus } from '../contexto';
-import { onibus, rotas } from '../dados';
 import { formatarData, lugaresLivres } from '../modelos';
 
 export default function Inicio() {
-  const { usuario, viagens, passagens, usuarios } = useDigiBus();
+  const { usuario, viagens, passagens, usuarios, onibus, rotas } = useDigiBus();
   if (!usuario) return null;
   const cliente = usuario.perfil === 'cliente';
   const minhasPassagens = passagens.filter(item => item.clienteId === usuario.id && item.status === 'ativa');
